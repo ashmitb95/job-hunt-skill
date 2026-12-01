@@ -1,0 +1,21 @@
+{
+  "name": "job-hunt-skill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code skill: crawl LinkedIn and job boards for roles that fit your r\u00e9sum\u00e9, score them, and publish a dashboard artifact.",
+  "scripts": {
+    "doctor": "tsx src/doctor.ts",
+    "login": "tsx src/crawl.ts --login",
+    "crawl": "tsx src/crawl.ts",
+    "merge": "tsx src/merge.ts",
+    "site": "tsx src/merge.ts --site-only"
+  },
+  "dependencies": {
+    "playwright": "^1.58.2",
+    "tsx": "^4.23.13"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  }
+}

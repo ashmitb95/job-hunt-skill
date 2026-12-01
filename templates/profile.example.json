@@ -1,0 +1,29 @@
+{
+  "name": "Priya",
+  "years_of_experience": 6,
+  "education": "B.Tech Computer Science",
+  "domain": ["Fintech", "Developer Tools", "E-Commerce", "Enterprise SaaS"],
+  "skills": {
+    "primary": ["React", "TypeScript", "Next.js", "Node.js"],
+    "secondary": ["GraphQL", "PostgreSQL", "AWS", "Playwright", "Tailwind CSS"]
+  },
+  "target_roles": [
+    "Senior Frontend Engineer",
+    "Senior Software Engineer (Frontend)",
+    "Senior Full Stack Engineer",
+    "Lead Frontend Engineer"
+  ],
+  "seniority_range": ["Senior", "Lead", "Staff"],
+  "location": {
+    "country": "India",
+    "eligible_for": ["India", "Remote (Global)", "Remote (APAC)", "Remote (India)"],
+    "preferred_cities": ["Bengaluru", "Pune"],
+    "notes": "Must be hiring in India or remote-eligible for India-based candidates. Skip roles restricted to US/EU/UK."
+  },
+  "work_preferences": {
+    "remote_ok": true,
+    "hybrid_ok": true,
+    "onsite_ok": true,
+    "onsite_cities": ["Bengaluru"]
+  }
+}

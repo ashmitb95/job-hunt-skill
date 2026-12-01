@@ -1,0 +1,81 @@
+{
+  "sources": {
+    "linkedin_posts": {
+      "enabled": true,
+      "about": "LinkedIn content search: posts announcing openings. Needs LinkedIn login. Best source for draft DMs.",
+      "keywords": [
+        "hiring senior frontend engineer react bangalore",
+        "hiring senior react developer remote india",
+        "hiring senior full stack engineer typescript bangalore",
+        "we are hiring frontend engineer next.js",
+        "hiring lead frontend engineer"
+      ],
+      "max_per_run": 4,
+      "max_scrolls": 4
+    },
+    "linkedin_jobs": {
+      "enabled": true,
+      "about": "LinkedIn Jobs listings. Needs LinkedIn login. filters.date_posted: past_24h | past_week. experience_level: associate | senior. remote: true limits to remote.",
+      "keywords": [
+        "Senior Frontend Engineer React",
+        "Senior Software Engineer TypeScript",
+        "Senior Full Stack Engineer React Node"
+      ],
+      "max_per_run": 3,
+      "max_pages": 1,
+      "max_scrolls": 8,
+      "filters": { "location": "Bengaluru", "date_posted": "past_week", "experience_level": "senior" }
+    },
+    "naukri": {
+      "enabled": false,
+      "about": "Naukri.com (India). Needs Naukri login. filters.experience is a years range, e.g. 5-12.",
+      "keywords": ["Senior Frontend Engineer React", "Senior Full Stack Developer"],
+      "max_per_run": 2,
+      "max_pages": 2,
+      "filters": { "experience": "5-12", "location": "Bengaluru", "sort_by": "date" }
+    },
+    "hirist": {
+      "enabled": false,
+      "about": "Hirist.tech (India, tech roles). Needs Hirist login. Keywords are category slugs from hirist.tech/c/… or full URLs.",
+      "keywords": ["frontend-development-jobs", "react-jobs"],
+      "max_per_run": 2,
+      "max_scrolls": 3
+    },
+    "himalayas": {
+      "enabled": true,
+      "about": "Himalayas remote job board. No login. country = ISO-2 code (IN, US, GB…) to keep roles open to that country; remove it for worldwide.",
+      "keywords": ["frontend engineer", "react", "full stack engineer"],
+      "country": "IN",
+      "max_pages": 1
+    },
+    "remotecom": {
+      "enabled": false,
+      "about": "Remote.com job board (EOR hires). No login. country = ISO-3 code (IND, USA, GBR…).",
+      "keywords": ["frontend engineer", "react"],
+      "country": "IND"
+    },
+    "yc": {
+      "enabled": false,
+      "about": "Y Combinator startup jobs. No login. paths are ycombinator.com/jobs/role/<path>, e.g. software-engineer/remote, operations, marketing/remote.",
+      "paths": ["software-engineer/remote"]
+    },
+    "careers": {
+      "enabled": false,
+      "about": "Company career boards. No login. greenhouse: board tokens (boards.greenhouse.io/<token>). lever: {token, name} (jobs.lever.co/<token>). workday: {name, host, tenant, site} from the careers site URL. location_pattern keeps roles whose location matches.",
+      "location_pattern": "india|bengaluru|bangalore|remote|anywhere|worldwide|apac|\\d+ locations",
+      "greenhouse": [],
+      "lever": [],
+      "workday": [],
+      "workday_search": []
+    }
+  },
+  "api_title_filter": {
+    "about": "Title filter for the no-login sources (himalayas, remotecom, yc, careers), applied before scoring to save effort. Whole words; plurals match.",
+    "include": ["frontend", "front-end", "front end", "full stack", "fullstack", "react", "ui engineer", "software engineer"],
+    "exclude": ["intern", "android", "ios", "data scientist", "sales", "recruiter"]
+  },
+  "prefilter_exclude": "\\b(intern(ship)?|fresher|trainee|entry[ -]?level|fresh graduate)\\b",
+  "min_fit_score": 0.3,
+  "search_delay_ms": 5000,
+  "quick": { "max_per_run": 1, "max_scrolls": 2, "search_delay_ms": 2000 }
+}

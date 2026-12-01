@@ -1,0 +1,459 @@
+<title>__PAGE_TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column — summary strip, filter rail, then cards grouped by the day they were found. */
+:root {
+  --bg: #f6f7f6;
+  --surface: #ffffff;
+  --sunk: #eef1ef;
+  --line: #dde2df;
+  --fg: #17201c;
+  --muted: #5d6a64;
+  --accent: #0f6b5c;
+  --accent-soft: #dcefe9;
+  --good: #1d7a3e;
+  --mid: #9a6b00;
+  --low: #b4372f;
+  --good-soft: #e2f3e7;
+  --mid-soft: #fbf0d6;
+  --low-soft: #f9e3e0;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101513; --surface: #171e1b; --sunk: #1d2622; --line: #2a3531; --fg: #e8efeb; --muted: #94a39c;
+    --accent: #5cc8b2; --accent-soft: #1b3630; --good: #5fcf86; --mid: #e2b34a; --low: #f08a80;
+    --good-soft: #183323; --mid-soft: #362b12; --low-soft: #3a1d1a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101513; --surface: #171e1b; --sunk: #1d2622; --line: #2a3531; --fg: #e8efeb; --muted: #94a39c;
+  --accent: #5cc8b2; --accent-soft: #1b3630; --good: #5fcf86; --mid: #e2b34a; --low: #f08a80;
+  --good-soft: #183323; --mid-soft: #362b12; --low-soft: #3a1d1a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+}
+.wrap {
+  max-width: 980px; margin: 0 auto;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px;
+}
+h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 0.875rem; }
+a { color: var(--accent); }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.stat b { display: block; font-family: var(--font-mono); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.filters { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.row-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); width: 84px; flex-shrink: 0; }
+.chip { border: 1px solid var(--line); background: var(--sunk); border-radius: 999px; padding: 3px 11px; font-size: 0.8125rem; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.chip .n { font-family: var(--font-mono); font-size: 0.7rem; opacity: 0.75; margin-left: 4px; }
+.search { flex: 1; min-width: 180px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 7px 10px; }
+.sort { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 6px 8px; }
+
+.day { display: flex; flex-direction: column; gap: 10px; }
+.day h2 { margin: 6px 0 0; font-size: 0.8125rem; color: var(--accent); font-weight: 600; letter-spacing: 0.02em; }
+.day h2 .n { color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card-top { display: flex; gap: 14px; align-items: flex-start; }
+.score { flex-shrink: 0; width: 52px; height: 52px; border-radius: 10px; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.score.good { background: var(--good-soft); color: var(--good); }
+.score.mid { background: var(--mid-soft); color: var(--mid); }
+.score.low { background: var(--low-soft); color: var(--low); }
+.head { min-width: 0; flex: 1; }
+.title { font-weight: 600; font-size: 1rem; line-height: 1.35; }
+.company { color: var(--muted); font-size: 0.875rem; overflow-wrap: anywhere; }
+.salary { color: var(--good); font-weight: 600; font-size: 0.8125rem; }
+.badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.badge.dom-good { color: var(--good); border-color: var(--good); }
+.badge.dom-mid { color: var(--mid); border-color: var(--mid); }
+.badge.urg-high { color: var(--low); border-color: var(--low); }
+.snippet { color: var(--muted); font-size: 0.875rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.toggle { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 0.75rem; }
+
+.detail { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; display: flex; flex-direction: column; gap: 16px; }
+.label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+.bars { display: grid; grid-template-columns: 74px 1fr 40px; gap: 6px 10px; align-items: center; font-size: 0.75rem; }
+.bar { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; }
+.bar i.good { background: var(--good); } .bar i.mid { background: var(--mid); } .bar i.low { background: var(--low); }
+.pct { text-align: right; font-family: var(--font-mono); color: var(--fg); }
+.checks { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.8125rem; }
+.checks li { display: flex; gap: 8px; }
+.checks .yes { color: var(--good); font-weight: 700; } .checks .no { color: var(--low); font-weight: 700; }
+.gaps { font-size: 0.8125rem; color: var(--muted); margin-top: 8px; }
+.gaps b { color: var(--mid); }
+.prose { font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.quote { background: var(--sunk); border-radius: 8px; padding: 12px; font-size: 0.8125rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; overflow: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-block; border: 1px solid var(--line); background: var(--sunk); border-radius: 8px; padding: 6px 14px; font-size: 0.8125rem; text-decoration: none; color: var(--fg); cursor: pointer; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.empty { text-align: center; padding: 60px 0; color: var(--muted); }
+.empty strong { display: block; color: var(--fg); font-size: 1.05rem; margin-bottom: 6px; }
+@media (max-width: 560px) {
+  .row-label { width: 100%; }
+  .card-top { gap: 10px; }
+  .score { width: 44px; height: 44px; font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .chip, .btn, .toggle { transition: background-color .12s, border-color .12s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1 id="heading">__PAGE_TITLE__</h1>
+    <div class="sub" id="sub">Loading…</div>
+  </header>
+  <section class="stats" id="stats" aria-label="Summary"></section>
+  <section class="filters" aria-label="Filters">
+    <div class="row">
+      <input class="search" id="q" type="search" placeholder="Search title, company, skills…" aria-label="Search jobs">
+      <select class="sort" id="sort" aria-label="Sort">
+        <option value="recent">Most recent</option>
+        <option value="fit">Best fit</option>
+        <option value="domain">Best domain match</option>
+      </select>
+    </div>
+    <div class="row" id="f-source"></div>
+    <div class="row" id="f-mode"></div>
+    <div class="row" id="f-urgency"></div>
+    <div class="row" id="f-domain"></div>
+    <div class="row" id="f-location"></div>
+  </section>
+  <main id="list"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SOURCE_LABELS = {
+    linkedin_posts: "LinkedIn post", linkedin_jobs: "LinkedIn Jobs", naukri: "Naukri", hirist: "Hirist",
+    himalayas: "Himalayas", remotecom: "Remote.com", yc: "YC", careers: "Career site"
+  };
+  var state = { jobs: [], domains: [], q: "", sort: "recent", source: "", mode: "", urgency: "", domain: "", locations: {} };
+
+  // ── helpers ──
+  function h(tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "text") el.textContent = attrs[k];
+      else if (k === "class") el.className = attrs[k];
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), attrs[k]);
+      else el.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(function (c) { if (c) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return el;
+  }
+  function safeUrl(u) { return typeof u === "string" && /^https:\/\//i.test(u) ? u : ""; }
+  function pct(v) { return Math.round((Number(v) || 0) * 100); }
+  function tier(p) { return p >= 70 ? "good" : p >= 40 ? "mid" : "low"; }
+  function dayKey(iso) { return (iso || "").slice(0, 10) || "Unknown"; }
+  function dayLabel(key) {
+    var today = new Date().toISOString().slice(0, 10);
+    var yest = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    if (key === today) return "Today";
+    if (key === yest) return "Yesterday";
+    var d = new Date(key + "T00:00:00");
+    return isNaN(d) ? key : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  }
+
+  // Same canonicalization as the web dashboard: Bangalore/Bengaluru → one chip.
+  var REMOTE_RE = /\b(remote|work from home|wfh|anywhere|telecommute)\b/i;
+  var NOISE_RE = /\b(india|bharat|hybrid|onsite|on[\s-]?site|in[\s-]?office|wf[oh]|area|region|metropolitan|metro|district|division|greater|urban|rural)\b/gi;
+  var ALIASES = { bangalore: "Bengaluru", bengaluru: "Bengaluru", gurgaon: "Gurugram", gurugram: "Gurugram", bombay: "Mumbai", mumbai: "Mumbai",
+    calcutta: "Kolkata", kolkata: "Kolkata", madras: "Chennai", chennai: "Chennai", poona: "Pune", pune: "Pune", "new delhi": "Delhi", delhi: "Delhi",
+    "delhi ncr": "Delhi", ncr: "Delhi", trivandrum: "Thiruvananthapuram", thiruvananthapuram: "Thiruvananthapuram", vizag: "Visakhapatnam", baroda: "Vadodara" };
+  function canonLoc(raw) {
+    var t = (raw || "").trim();
+    if (!t) return "Not specified";
+    if (REMOTE_RE.test(t)) return "Remote";
+    var tok = (t.split(/[,/|;•]/)[0] || t).replace(NOISE_RE, "").replace(/[()]/g, "").replace(/[-–—]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!tok || tok === "na" || tok === "n/a" || tok === "not specified") return "Not specified";
+    return ALIASES[tok] || tok.replace(/\w\S*/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1); });
+  }
+
+  // ── filtering ──
+  function matches(j, skip) {
+    if (skip !== "source" && state.source && j.source !== state.source) return false;
+    if (skip !== "mode" && state.mode && j.workMode !== state.mode) return false;
+    if (skip !== "urgency" && state.urgency && j.urgency !== state.urgency) return false;
+    if (skip !== "domain" && state.domain && j.domain !== state.domain) return false;
+    if (skip !== "location") {
+      var locs = Object.keys(state.locations);
+      if (locs.length && !state.locations[j._loc]) return false;
+    }
+    if (state.q) {
+      var hay = [j.title, j.company, j.location, j.jobDescription, j.postContent, j.domain].join(" ").toLowerCase();
+      var words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+      for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  function chipRow(container, label, key, options) {
+    container.textContent = "";
+    if (options.length <= 1 && !state[key]) { container.hidden = true; return; }
+    container.hidden = false;
+    container.appendChild(h("span", { class: "row-label", text: label }));
+    var all = [{ value: "", label: "All" }].concat(options);
+    all.forEach(function (o) {
+      container.appendChild(h("button", {
+        class: "chip", type: "button", "aria-pressed": String(state[key] === o.value),
+        onclick: function () { state[key] = o.value; render(); }
+      }, [o.label, o.count != null ? h("span", { class: "n", text: String(o.count) }) : null]));
+    });
+  }
+
+  function countBy(field, skip) {
+    var m = {};
+    state.jobs.forEach(function (j) { if (matches(j, skip)) m[j[field]] = (m[j[field]] || 0) + 1; });
+    return m;
+  }
+
+  function renderFilters() {
+    var src = countBy("source", "source");
+    chipRow(document.getElementById("f-source"), "Source", "source",
+      Object.keys(src).map(function (s) { return { value: s, label: SOURCE_LABELS[s] || s, count: src[s] }; }));
+
+    var modes = countBy("workMode", "mode");
+    chipRow(document.getElementById("f-mode"), "Work mode", "mode",
+      ["remote", "hybrid", "onsite", "unknown"].filter(function (m) { return modes[m]; })
+        .map(function (m) { return { value: m, label: m.charAt(0).toUpperCase() + m.slice(1), count: modes[m] }; }));
+
+    var urg = countBy("urgency", "urgency");
+    chipRow(document.getElementById("f-urgency"), "Urgency", "urgency",
+      ["high", "medium", "low"].filter(function (u) { return urg[u]; })
+        .map(function (u) { return { value: u, label: u.charAt(0).toUpperCase() + u.slice(1), count: urg[u] }; }));
+
+    var doms = countBy("domain", "domain");
+    var domList = state.domains.concat(["Adjacent", "Off-domain"]).filter(function (d) { return doms[d]; });
+    Object.keys(doms).forEach(function (d) { if (d && domList.indexOf(d) === -1) domList.push(d); });
+    chipRow(document.getElementById("f-domain"), "Domain", "domain",
+      domList.map(function (d) { return { value: d, label: d, count: doms[d] }; }));
+
+    // Location: multi-select
+    var locBox = document.getElementById("f-location");
+    locBox.textContent = "";
+    var locCounts = countBy("_loc", "location");
+    var locs = Object.keys(locCounts).sort(function (a, b) {
+      if ((a === "Not specified") !== (b === "Not specified")) return a === "Not specified" ? 1 : -1;
+      return locCounts[b] - locCounts[a] || a.localeCompare(b);
+    });
+    locBox.hidden = locs.length <= 1;
+    locBox.appendChild(h("span", { class: "row-label", text: "Location" }));
+    locs.forEach(function (l) {
+      locBox.appendChild(h("button", {
+        class: "chip", type: "button", "aria-pressed": String(!!state.locations[l]),
+        onclick: function () { if (state.locations[l]) delete state.locations[l]; else state.locations[l] = true; render(); }
+      }, [l, h("span", { class: "n", text: String(locCounts[l]) })]));
+    });
+    if (Object.keys(state.locations).length) {
+      locBox.appendChild(h("button", { class: "chip", type: "button", text: "Clear", onclick: function () { state.locations = {}; render(); } }));
+    }
+  }
+
+  // ── stats ──
+  function renderStats(list) {
+    var latest = state.jobs.reduce(function (m, j) { return j.foundAt > m ? j.foundAt : m; }, "");
+    var latestDay = dayKey(latest);
+    var items = [
+      ["Showing", list.length],
+      ["Found latest run", state.jobs.filter(function (j) { return dayKey(j.foundAt) === latestDay; }).length],
+      ["Strong fit (70%+)", list.filter(function (j) { return pct(j.fitScore) >= 70; }).length],
+      ["Remote", list.filter(function (j) { return j.workMode === "remote"; }).length],
+      ["DM drafted", list.filter(function (j) { return j.draftMessage; }).length]
+    ];
+    var box = document.getElementById("stats");
+    box.textContent = "";
+    items.forEach(function (it) { box.appendChild(h("div", { class: "stat" }, [h("b", { text: String(it[1]) }), h("span", { text: it[0] })])); });
+  }
+
+  // ── cards ──
+  function copyButton(label, text) {
+    var btn = h("button", { class: "btn primary", type: "button", text: label });
+    btn.addEventListener("click", function () {
+      function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = label; }, 1500); }
+      try {
+        navigator.clipboard.writeText(text).then(function () { done("Copied"); }, function () { done("Select the text to copy"); });
+      } catch (e) { done("Select the text to copy"); }
+    });
+    return btn;
+  }
+
+  function linkBtn(label, url, primary) {
+    var u = safeUrl(url);
+    return u ? h("a", { class: "btn" + (primary ? " primary" : ""), href: u, target: "_blank", rel: "noopener", text: label }) : null;
+  }
+
+  function section(label, body) { return h("div", null, [h("div", { class: "label", text: label })].concat(body)); }
+
+  function detail(j) {
+    var parts = [];
+    if (j.reasoning) parts.push(section("Why it fits", [h("div", { class: "prose", text: j.reasoning })]));
+
+    var subs = [["Domain", j.domainFit], ["Role", j.roleFit], ["Seniority", j.seniorityFit], ["Location", j.locationFit]]
+      .filter(function (s) { return typeof s[1] === "number"; });
+    var musts = (j.mustHaves || []).filter(function (m) { return m && m.requirement; });
+    if (subs.length || musts.length) {
+      var body = [];
+      if (subs.length) {
+        var bars = h("div", { class: "bars" });
+        subs.forEach(function (s) {
+          var p = pct(s[1]);
+          bars.appendChild(h("span", { text: s[0] }));
+          bars.appendChild(h("span", { class: "bar" }, [h("i", { class: tier(p), style: "width:" + p + "%" })]));
+          bars.appendChild(h("span", { class: "pct", text: p + "%" }));
+        });
+        body.push(bars);
+      }
+      if (musts.length) {
+        body.push(h("ul", { class: "checks" }, musts.map(function (m) {
+          return h("li", null, [h("span", { class: m.met ? "yes" : "no", text: m.met ? "✓" : "✗", "aria-label": m.met ? "met" : "not met" }), h("span", { text: m.requirement })]);
+        })));
+      }
+      if (j.gaps && j.gaps.length) body.push(h("div", { class: "gaps" }, [h("b", { text: "Gaps to address: " }), j.gaps.join(" · ")]));
+      parts.push(section("Match breakdown", body));
+    }
+
+    if (j.jobDescription) parts.push(section("Description", [h("div", { class: "prose", text: j.jobDescription })]));
+    if (j.postContent) parts.push(section("Original post" + (j.posterName ? " by " + j.posterName : ""), [h("div", { class: "quote", text: j.postContent })]));
+    if (j.draftMessage) parts.push(section("Draft message", [h("div", { class: "quote", text: j.draftMessage })]));
+
+    if (j.recruiterName || j.recruiterEmail) {
+      var who = [];
+      if (j.recruiterName) who.push(h("strong", { text: j.recruiterName }));
+      if (j.recruiterEmail) { who.push(" · "); who.push(h("span", { text: j.recruiterEmail, style: "user-select:all" })); }
+      parts.push(section("Contact", [h("div", { class: "prose" }, who)]));
+    }
+
+    var actions = [
+      linkBtn("Apply", j.applyUrl, true),
+      j.draftMessage ? copyButton("Copy draft", j.draftMessage) : null,
+      j.recruiterEmail ? (function () { var b = copyButton("Copy email", j.recruiterEmail); b.className = "btn"; return b; })() : null,
+      linkBtn("Open job", j.jobUrl),
+      linkBtn("View post", j.postUrl),
+      linkBtn(j.posterName ? "Message " + j.posterName.split(" ")[0] : "Poster profile", j.posterUrl, !j.applyUrl && !!j.draftMessage),
+      j.recruiterUrl && j.recruiterUrl !== j.posterUrl ? linkBtn("Recruiter", j.recruiterUrl) : null
+    ].filter(Boolean);
+    if (actions.length) parts.push(h("div", { class: "actions" }, actions));
+    return h("div", { class: "detail" }, parts);
+  }
+
+  function card(j) {
+    var fit = pct(j.fitScore);
+    var desc = j.jobDescription || j.postContent || "";
+    var badges = h("div", { class: "badges" }, [
+      j.domain ? h("span", { class: "badge " + (j.domainMatch >= 0.8 ? "dom-good" : j.domainMatch >= 0.5 ? "dom-mid" : ""), text: j.domain, title: "Domain match " + pct(j.domainMatch) + "%" }) : null,
+      j.workMode && j.workMode !== "unknown" ? h("span", { class: "badge", text: j.workMode }) : null,
+      j.seniorityMatch ? h("span", { class: "badge", text: "level: " + j.seniorityMatch }) : null,
+      h("span", { class: "badge", text: SOURCE_LABELS[j.source] || j.source }),
+      j.urgency === "high" ? h("span", { class: "badge urg-high", text: "urgent" }) : null
+    ]);
+    var toggle = h("button", { class: "toggle", type: "button", "aria-expanded": "false", text: "Details" });
+    var root = h("article", { class: "card" }, [
+      h("div", { class: "card-top" }, [
+        h("div", { class: "score " + tier(fit), title: "Overall fit", text: fit + "%" }),
+        h("div", { class: "head" }, [
+          h("div", { class: "title", text: j.title }),
+          h("div", { class: "company", text: [j.company || "Unknown company", j.location].filter(Boolean).join(" · ") }),
+          j.salaryRange ? h("div", { class: "salary", text: j.salaryRange }) : null
+        ])
+      ]),
+      badges,
+      desc ? h("div", { class: "snippet", text: desc }) : null,
+      h("div", { class: "meta" }, [
+        h("span", { text: "Skills match " + pct(j.stackMatch) + "%" }),
+        j.urgency ? h("span", { text: "Urgency: " + j.urgency }) : null,
+        h("span", { text: "Found " + dayLabel(dayKey(j.foundAt)) }),
+        toggle
+      ])
+    ]);
+    var open = null;
+    toggle.addEventListener("click", function () {
+      if (open) { open.remove(); open = null; toggle.setAttribute("aria-expanded", "false"); toggle.textContent = "Details"; }
+      else { open = detail(j); root.appendChild(open); toggle.setAttribute("aria-expanded", "true"); toggle.textContent = "Hide"; }
+    });
+    return root;
+  }
+
+  function renderList(list) {
+    var box = document.getElementById("list");
+    box.textContent = "";
+    if (!list.length) {
+      box.appendChild(h("div", { class: "empty" }, [
+        h("strong", { text: state.jobs.length ? "No jobs match these filters" : "No matching jobs yet" }),
+        state.jobs.length ? "Clear a filter or the search to see more." : "Run the job hunt again, or widen the keywords in search.json."
+      ]));
+      return;
+    }
+    if (state.sort !== "recent") {
+      box.appendChild(h("div", { class: "day" }, list.map(card)));
+      return;
+    }
+    var groups = [], idx = {};
+    list.forEach(function (j) {
+      var k = dayKey(j.foundAt);
+      if (!(k in idx)) { idx[k] = groups.length; groups.push([k, []]); }
+      groups[idx[k]][1].push(j);
+    });
+    groups.forEach(function (g) {
+      box.appendChild(h("section", { class: "day" }, [h("h2", null, [dayLabel(g[0]), h("span", { class: "n", text: String(g[1].length) })])].concat(g[1].map(card))));
+    });
+  }
+
+  function render() {
+    var list = state.jobs.filter(function (j) { return matches(j); });
+    list.sort(function (a, b) {
+      if (state.sort === "fit") return b.fitScore - a.fitScore;
+      if (state.sort === "domain") return (b.domainMatch - a.domainMatch) || (b.fitScore - a.fitScore);
+      return (b.foundAt || "").localeCompare(a.foundAt || "") || (b.fitScore - a.fitScore);
+    });
+    renderFilters();
+    renderStats(list);
+    renderList(list);
+  }
+
+  document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value.trim(); render(); });
+  document.getElementById("sort").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
+
+  // The offline copy (dashboard-offline.html) carries its data inline; the published page fetches jobs.json.
+  var load = window.__JOBS__ ? Promise.resolve(window.__JOBS__) : fetch("./jobs.json").then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  });
+  load.then(function (data) {
+    state.jobs = (data.jobs || []).map(function (j) { j._loc = canonLoc(j.location); return j; });
+    state.domains = data.domains || [];
+    var sources = {};
+    state.jobs.forEach(function (j) { sources[j.source] = 1; });
+    var updated = data.updatedAt ? new Date(data.updatedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "";
+    document.getElementById("sub").textContent = state.jobs.length + " roles from " + Object.keys(sources).length + " sources" + (updated ? " · updated " + updated : "");
+    render();
+  }).catch(function (err) {
+    document.getElementById("sub").textContent = "";
+    var box = document.getElementById("list");
+    box.textContent = "";
+    box.appendChild(h("div", { class: "empty" }, [h("strong", { text: "Couldn't load jobs.json" }), "Republish the page together with jobs.json (" + err.message + ")."]));
+  });
+})();
+</script>
